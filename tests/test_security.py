@@ -254,7 +254,7 @@ def test_s7_lockout_identical_error_rotation_logout_and_idle_expiry(test_paths, 
     assert second.status_code == 200
     tok2 = c.cookies.get(SESSION_COOKIE_NAME)
     assert tok1 != tok2
-    assert c.get("/api/admin/me", cookies={SESSION_COOKIE_NAME: tok1}).status_code == 401
+    assert TestClient(app, cookies={SESSION_COOKIE_NAME: tok1}).get("/api/admin/me").status_code == 401
 
     # Idle expiry (31 minutes old) kills the session.
     stale_iso = (datetime.now(timezone.utc) - timedelta(minutes=31)).isoformat()
@@ -266,7 +266,7 @@ def test_s7_lockout_identical_error_rotation_logout_and_idle_expiry(test_paths, 
     c.post("/api/admin/login", json=admin_creds)
     tok3 = c.cookies.get(SESSION_COOKIE_NAME)
     assert c.post("/api/admin/logout").status_code == 200
-    assert c.get("/api/admin/me", cookies={SESSION_COOKIE_NAME: tok3}).status_code == 401
+    assert TestClient(app, cookies={SESSION_COOKIE_NAME: tok3}).get("/api/admin/me").status_code == 401
 
 
 def test_s8_integrity_unknown_fields_and_no_eval_or_pickle(logged_in_client):
@@ -360,3 +360,50 @@ def test_s10_bad_json_oversized_body_and_generic_500_rollback(test_paths, admin_
     with open_db(db_path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
         assert conn.execute("SELECT stock FROM products WHERE id = 1").fetchone()[0] == 10
+
+
+def test_unconfigured_admin_fails_closed_and_proxy_https_origin(tmp_path, admin_creds):
+    unconfigured = create_app(
+        db_path=tmp_path / "unconfigured.db",
+        uploads_dir=tmp_path / "unconfigured_uploads",
+        admin_password="",
+        allow_unconfigured_admin=True,
+    )
+    uc = TestClient(unconfigured)
+    assert uc.get("/api/products").status_code == 200
+    login_disabled = uc.post(
+        "/api/admin/login", json={"username": "admin", "password": ""}
+    )
+    assert login_disabled.status_code == 503
+
+    proxied = create_app(
+        db_path=tmp_path / "proxied.db",
+        uploads_dir=tmp_path / "proxied_uploads",
+        admin_username=admin_creds["username"],
+        admin_password=admin_creds["password"],
+    )
+    pc = TestClient(proxied)
+    ok_login = pc.post(
+        "/api/admin/login",
+        json=admin_creds,
+        headers={"Origin": "https://testserver", "X-Forwarded-Proto": "https"},
+    )
+    assert ok_login.status_code == 200
+    assert "secure" in ok_login.headers.get("set-cookie", "").lower()
+
+    assert (
+        pc.post(
+            "/api/orders",
+            json={"items": [{"productId": 1, "quantity": 1}]},
+            headers={"Origin": "http://testserver", "X-Forwarded-Proto": "https"},
+        ).status_code
+        == 403
+    )
+    assert (
+        pc.post(
+            "/api/orders",
+            json={"items": [{"productId": 1, "quantity": 1}]},
+            headers={"Origin": "https://evil.example", "X-Forwarded-Proto": "https"},
+        ).status_code
+        == 403
+    )

@@ -144,7 +144,12 @@ def enforce_same_origin(request: Request) -> None:
         return
 
     expected_host = request.headers.get("host", "").lower()
-    expected_scheme = request.url.scheme.lower()
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    expected_scheme = (
+        "https"
+        if (request.url.scheme.lower() == "https" or forwarded_proto == "https")
+        else request.url.scheme.lower()
+    )
     parsed = urlparse(origin)
     if (
         origin == "null"

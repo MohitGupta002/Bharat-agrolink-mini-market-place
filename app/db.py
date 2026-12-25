@@ -2,10 +2,38 @@
 
 from contextlib import contextmanager
 from decimal import Decimal
+import os
 from pathlib import Path
 import sqlite3
+import tempfile
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "marketplace.db"
+
+DEFAULT_SELLERS = [
+    (1, "Seller A"),
+    (2, "Seller B"),
+]
+
+DEFAULT_PRODUCTS = [
+    (1, 1, "Wheat Seeds", "Seeds", "/static/images/wheat-seeds.svg", "500.00", 10, 1),
+    (2, 2, "Urea Fertilizer", "Fertilizer", "/static/images/urea-fertilizer.svg", "300.00", 5, 1),
+    (3, 1, "Mustard Seeds", "Seeds", "/static/images/mustard-seeds.svg", "700.00", 0, 1),
+]
+
+
+def is_vercel() -> bool:
+    """Return True when running inside the Vercel serverless runtime."""
+    return bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+
+def get_default_db_path() -> Path:
+    """Resolve database path from DB_PATH env, writable temp dir on Vercel, or project root."""
+    env_path = os.environ.get("DB_PATH", "").strip()
+    if env_path:
+        return Path(env_path)
+    if is_vercel():
+        return Path(tempfile.gettempdir()) / "marketplace.db"
+    return DEFAULT_DB_PATH
 
 
 @contextmanager
@@ -23,6 +51,7 @@ def open_db(db_path: Path | str = DEFAULT_DB_PATH):
 
 def init_db(db_path: Path | str = DEFAULT_DB_PATH) -> None:
     """Create all marketplace, order, session, and lockout tables if missing."""
+    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     with open_db(db_path) as conn:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(
@@ -76,6 +105,55 @@ def init_db(db_path: Path | str = DEFAULT_DB_PATH) -> None:
             );
             """
         )
+
+
+def seed_db(db_path: Path | str = DEFAULT_DB_PATH) -> None:
+    """Create schema and upsert default sellers/products without touching existing orders."""
+    init_db(db_path)
+    with open_db(db_path) as conn:
+        conn.execute("BEGIN")
+        try:
+            conn.executemany(
+                """
+                INSERT INTO sellers (id, name) VALUES (?, ?)
+                ON CONFLICT(id) DO UPDATE SET name = excluded.name
+                """,
+                DEFAULT_SELLERS,
+            )
+            conn.executemany(
+                """
+                INSERT INTO products (id, seller_id, name, category, image, price, stock, active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    seller_id = excluded.seller_id,
+                    name = excluded.name,
+                    category = excluded.category,
+                    image = excluded.image,
+                    price = excluded.price,
+                    stock = excluded.stock,
+                    active = excluded.active
+                """,
+                DEFAULT_PRODUCTS,
+            )
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+
+
+def ensure_db_seeded(db_path: Path | str) -> None:
+    """Create schema and seed initial data if the database or products table is missing."""
+    path = Path(db_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    needs_seed = not path.exists()
+    if not needs_seed:
+        with open_db(path) as conn:
+            row = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'"
+            ).fetchone()
+            needs_seed = row is None
+    if needs_seed:
+        seed_db(path)
 
 
 def _format_money(raw: str | int | float) -> int | float:

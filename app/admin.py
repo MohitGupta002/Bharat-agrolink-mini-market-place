@@ -146,6 +146,13 @@ async def admin_login(request: Request, response: Response):
     if not isinstance(username, str) or not isinstance(password, str):
         raise HTTPException(status_code=400, detail="username and password must be strings.")
 
+    if request.app.state.admin_password_hash is None:
+        audit_logger.warning("Admin login rejected: ADMIN_PASSWORD is not configured.")
+        raise HTTPException(
+            status_code=503,
+            detail="Admin login is disabled because ADMIN_PASSWORD is not configured on the server.",
+        )
+
     db_path = request.app.state.db_path
     lock_key = _client_key(request)
     if is_locked_out(db_path, lock_key):

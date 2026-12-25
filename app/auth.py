@@ -164,8 +164,10 @@ def clear_failed_logins(db_path: Path | str, key: str) -> None:
 
 
 def _cookie_is_secure(request: Request) -> bool:
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
     return (
         request.url.scheme.lower() == "https"
+        or forwarded_proto == "https"
         or os.environ.get("COOKIE_SECURE", "0") == "1"
     )
 

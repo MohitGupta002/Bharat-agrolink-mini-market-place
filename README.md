@@ -78,6 +78,23 @@ uvicorn app.main:get_app --factory --reload
 - Interactive OpenAPI docs (`/docs`) are disabled by default; set `DEBUG=1` only for local development.
 - Set `COOKIE_SECURE=1` when deployed behind HTTPS.
 
+## Docker Deployment
+
+```bash
+docker build -t bharat-agrolink-mini-marketplace .
+docker run -d -p 8000:8000 \
+  -e ADMIN_USERNAME="admin" \
+  -e ADMIN_PASSWORD="Replace-With-A-Strong-12+-Char-Password" \
+  -v agrolink_data:/app/data \
+  bharat-agrolink-mini-marketplace
+```
+
+## Vercel Deployment
+
+- `app/main.py` exports a top-level `app` FastAPI instance and auto-seeds SQLite in `/tmp/marketplace.db` when running on Vercel (`VERCEL=1`).
+- Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 12 characters) in your Vercel Project Environment Variables to enable `/admin` login; if omitted, the storefront stays online and admin login returns `503`.
+- Note: Vercel serverless `/tmp` storage is ephemeral across cold starts/instances; use Docker with a mounted volume (or migrate to an external database) for persistent production data.
+
 ## Running Tests & Security Scans
 
 ```powershell

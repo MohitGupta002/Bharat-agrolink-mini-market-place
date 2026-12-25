@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import logging
 import os
 from pathlib import Path
+import tempfile
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -13,8 +14,10 @@ from app.admin import router as admin_router
 from app.auth import hash_password
 from app.calculator import OrderValidationError, calculate_order
 from app.db import (
-    DEFAULT_DB_PATH,
+    ensure_db_seeded,
     fetch_active_products_by_ids,
+    get_default_db_path,
+    is_vercel,
     list_active_products,
     list_categories,
     open_db,
@@ -34,6 +37,16 @@ DEFAULT_UPLOADS_DIR = BASE_DIR / "uploads"
 MIN_ADMIN_PASSWORD_LEN = 12
 
 
+def get_default_uploads_dir() -> Path:
+    """Resolve uploads directory from UPLOADS_DIR env, writable temp dir on Vercel, or project root."""
+    env_dir = os.environ.get("UPLOADS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir)
+    if is_vercel():
+        return Path(tempfile.gettempdir()) / "uploads"
+    return DEFAULT_UPLOADS_DIR
+
+
 def _configure_logging() -> None:
     if not audit_logger.handlers:
         handler = logging.StreamHandler()
@@ -51,6 +64,7 @@ def create_app(
     admin_password: str | None = None,
     debug: bool | None = None,
     order_rate_limit: int = 20,
+    allow_unconfigured_admin: bool = False,
 ) -> FastAPI:
     _configure_logging()
 
@@ -63,31 +77,45 @@ def create_app(
     if not resolved_username:
         raise RuntimeError("ADMIN_USERNAME must be non-empty.")
     if len(resolved_password) < MIN_ADMIN_PASSWORD_LEN:
-        raise RuntimeError(
-            f"ADMIN_PASSWORD must be set and at least {MIN_ADMIN_PASSWORD_LEN} characters long."
+        if not allow_unconfigured_admin:
+            raise RuntimeError(
+                f"ADMIN_PASSWORD must be set and at least {MIN_ADMIN_PASSWORD_LEN} characters long."
+            )
+        audit_logger.warning(
+            "ADMIN_PASSWORD is not configured (or shorter than %d chars); admin login is disabled.",
+            MIN_ADMIN_PASSWORD_LEN,
         )
+        password_hash = None
+    else:
+        password_hash = hash_password(resolved_password)
 
     is_debug = debug if debug is not None else (os.environ.get("DEBUG", "0") == "1")
-    app = FastAPI(
+    application = FastAPI(
         title="Bharat Agrolink — Mini Agriculture Marketplace",
         docs_url="/docs" if is_debug else None,
         redoc_url="/redoc" if is_debug else None,
         openapi_url="/openapi.json" if is_debug else None,
     )
 
-    app.state.db_path = Path(db_path) if db_path is not None else DEFAULT_DB_PATH
-    app.state.uploads_dir = Path(uploads_dir) if uploads_dir is not None else DEFAULT_UPLOADS_DIR
-    app.state.admin_username = resolved_username
-    app.state.admin_password_hash = hash_password(resolved_password)
-    app.state.order_limiter = SlidingWindowRateLimiter(
+    resolved_db_path = Path(db_path) if db_path is not None else get_default_db_path()
+    resolved_uploads_dir = (
+        Path(uploads_dir) if uploads_dir is not None else get_default_uploads_dir()
+    )
+    ensure_db_seeded(resolved_db_path)
+
+    application.state.db_path = resolved_db_path
+    application.state.uploads_dir = resolved_uploads_dir
+    application.state.admin_username = resolved_username
+    application.state.admin_password_hash = password_hash
+    application.state.order_limiter = SlidingWindowRateLimiter(
         max_requests=order_rate_limit, window_seconds=60
     )
 
     # Security headers wrap the whole response pipeline including 413 and 500 responses.
-    app.add_middleware(BodySizeLimitMiddleware)
-    app.add_middleware(SecurityHeadersMiddleware)
+    application.add_middleware(BodySizeLimitMiddleware)
+    application.add_middleware(SecurityHeadersMiddleware)
 
-    @app.exception_handler(Exception)
+    @application.exception_handler(Exception)
     async def generic_exception_handler(request: Request, exc: Exception):
         audit_logger.error(
             "Unhandled server error method=%s path=%s type=%s",
@@ -100,37 +128,37 @@ def create_app(
             content={"detail": "Internal server error."},
         )
 
-    app.include_router(admin_router)
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    application.include_router(admin_router)
+    application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-    @app.get("/")
+    @application.get("/")
     def serve_index():
         return FileResponse(STATIC_DIR / "index.html")
 
-    @app.get("/admin")
+    @application.get("/admin")
     def serve_admin():
         return FileResponse(STATIC_DIR / "admin.html")
 
-    @app.get("/api/uploads/{filename}")
+    @application.get("/api/uploads/{filename}")
     def serve_upload(filename: str):
         if not SAFE_UPLOAD_NAME_RE.match(filename):
             raise HTTPException(status_code=404, detail="Image not found.")
-        uploads_root = app.state.uploads_dir.resolve()
+        uploads_root = application.state.uploads_dir.resolve()
         target = (uploads_root / filename).resolve()
         if target.parent != uploads_root or not target.is_file():
             raise HTTPException(status_code=404, detail="Image not found.")
         media_type = "image/png" if filename.endswith(".png") else "image/jpeg"
         return FileResponse(target, media_type=media_type)
 
-    @app.get("/api/products")
+    @application.get("/api/products")
     def get_products(category: str | None = None):
-        return list_active_products(db_path=app.state.db_path, category=category)
+        return list_active_products(db_path=application.state.db_path, category=category)
 
-    @app.get("/api/categories")
+    @application.get("/api/categories")
     def get_categories():
-        return list_categories(db_path=app.state.db_path)
+        return list_categories(db_path=application.state.db_path)
 
-    @app.post("/api/orders/calculate")
+    @application.post("/api/orders/calculate")
     async def calculate_order_route(request: Request):
         try:
             payload = await request.json()
@@ -138,7 +166,7 @@ def create_app(
             raise HTTPException(status_code=400, detail="Request body must be valid JSON.") from exc
 
         try:
-            with open_db(app.state.db_path) as conn:
+            with open_db(application.state.db_path) as conn:
                 summary, _ = calculate_order(
                     payload,
                     fetch_products=lambda ids: fetch_active_products_by_ids(conn, ids),
@@ -148,11 +176,11 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return summary
 
-    @app.post("/api/orders", status_code=201)
+    @application.post("/api/orders", status_code=201)
     async def place_order_route(request: Request):
         enforce_same_origin(request)
         client_ip = request.client.host if request.client else "unknown"
-        if not app.state.order_limiter.allow(client_ip):
+        if not application.state.order_limiter.allow(client_ip):
             audit_logger.warning("Order rate limit exceeded ip=%s", client_ip)
             raise HTTPException(
                 status_code=429,
@@ -165,7 +193,7 @@ def create_app(
             raise HTTPException(status_code=400, detail="Request body must be valid JSON.") from exc
 
         created_at = datetime.now(timezone.utc).isoformat()
-        with open_db(app.state.db_path) as conn:
+        with open_db(application.state.db_path) as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
                 summary, decimals = calculate_order(
@@ -221,8 +249,12 @@ def create_app(
         audit_logger.info("Order placed id=%d total=%s", order_id, decimals["total"])
         return {"id": order_id, "createdAt": created_at, **summary}
 
-    return app
+    return application
 
 
 def get_app() -> FastAPI:
     return create_app()
+
+
+# Top-level FastAPI instance required by Vercel and ASGI servers (app.main:app).
+app: FastAPI = create_app(allow_unconfigured_admin=True)

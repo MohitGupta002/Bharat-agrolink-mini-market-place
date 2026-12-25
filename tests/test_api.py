@@ -1,6 +1,14 @@
 """API tests covering T2, T6-T11, T13-T14, and T16-T20 on fresh temp databases."""
 
+from pathlib import Path
+import tempfile
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 import pytest
+
+from app.db import get_default_db_path
+from app.main import app as top_level_app, create_app, get_default_uploads_dir
 
 
 def test_t2_products_and_category_filter_and_categories(client):
@@ -237,3 +245,25 @@ def test_t20_atomic_order_reduces_stock_and_rolls_back_on_failure(client, logged
     dash = logged_in_client.get("/api/admin/dashboard").json()
     assert dash["totalOrders"] == 1
     assert dash["totalSales"] == 1534
+
+
+def test_vercel_entrypoint_auto_seed_and_temp_paths(tmp_path, monkeypatch):
+    assert isinstance(top_level_app, FastAPI)
+
+    fresh_db = tmp_path / "nested" / "fresh.db"
+    fresh_app = create_app(
+        db_path=fresh_db,
+        uploads_dir=tmp_path / "uploads",
+        admin_password="StrongPassword123!",
+    )
+    fresh_client = TestClient(fresh_app)
+    prods = fresh_client.get("/api/products")
+    assert prods.status_code == 200
+    assert len(prods.json()) == 3
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("DB_PATH", raising=False)
+    monkeypatch.delenv("UPLOADS_DIR", raising=False)
+    temp_root = Path(tempfile.gettempdir())
+    assert get_default_db_path() == temp_root / "marketplace.db"
+    assert get_default_uploads_dir() == temp_root / "uploads"
