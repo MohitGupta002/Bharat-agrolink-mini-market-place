@@ -57,12 +57,12 @@ def _configure_logging() -> None:
     audit_logger.setLevel(logging.INFO)
 
 
-def create_app(
+def _configure_app(
+    application: FastAPI,
     db_path: Path | str | None = None,
     uploads_dir: Path | str | None = None,
     admin_username: str | None = None,
     admin_password: str | None = None,
-    debug: bool | None = None,
     order_rate_limit: int = 20,
     allow_unconfigured_admin: bool = False,
 ) -> FastAPI:
@@ -88,14 +88,6 @@ def create_app(
         password_hash = None
     else:
         password_hash = hash_password(resolved_password)
-
-    is_debug = debug if debug is not None else (os.environ.get("DEBUG", "0") == "1")
-    application = FastAPI(
-        title="Bharat Agrolink — Mini Agriculture Marketplace",
-        docs_url="/docs" if is_debug else None,
-        redoc_url="/redoc" if is_debug else None,
-        openapi_url="/openapi.json" if is_debug else None,
-    )
 
     resolved_db_path = Path(db_path) if db_path is not None else get_default_db_path()
     resolved_uploads_dir = (
@@ -252,9 +244,42 @@ def create_app(
     return application
 
 
+def create_app(
+    db_path: Path | str | None = None,
+    uploads_dir: Path | str | None = None,
+    admin_username: str | None = None,
+    admin_password: str | None = None,
+    debug: bool | None = None,
+    order_rate_limit: int = 20,
+    allow_unconfigured_admin: bool = False,
+) -> FastAPI:
+    is_debug = debug if debug is not None else (os.environ.get("DEBUG", "0") == "1")
+    application = FastAPI(
+        title="Bharat Agrolink — Mini Agriculture Marketplace",
+        docs_url="/docs" if is_debug else None,
+        redoc_url="/redoc" if is_debug else None,
+        openapi_url="/openapi.json" if is_debug else None,
+    )
+    return _configure_app(
+        application,
+        db_path=db_path,
+        uploads_dir=uploads_dir,
+        admin_username=admin_username,
+        admin_password=admin_password,
+        order_rate_limit=order_rate_limit,
+        allow_unconfigured_admin=allow_unconfigured_admin,
+    )
+
+
 def get_app() -> FastAPI:
     return create_app()
 
 
 # Top-level FastAPI instance required by Vercel and ASGI servers (app.main:app).
-app: FastAPI = create_app(allow_unconfigured_admin=True)
+app = FastAPI(
+    title="Bharat Agrolink — Mini Agriculture Marketplace",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
+_configure_app(app, allow_unconfigured_admin=True)

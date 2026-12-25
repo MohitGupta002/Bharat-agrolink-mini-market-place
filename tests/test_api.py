@@ -1,5 +1,6 @@
 """API tests covering T2, T6-T11, T13-T14, and T16-T20 on fresh temp databases."""
 
+import ast
 from pathlib import Path
 import tempfile
 
@@ -249,6 +250,18 @@ def test_t20_atomic_order_reduces_stock_and_rolls_back_on_failure(client, logged
 
 def test_vercel_entrypoint_auto_seed_and_temp_paths(tmp_path, monkeypatch):
     assert isinstance(top_level_app, FastAPI)
+
+    main_src = (Path(__file__).resolve().parent.parent / "app" / "main.py").read_text(encoding="utf-8")
+    tree = ast.parse(main_src)
+    has_top_level_fastapi_assign = any(
+        isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "app" for t in node.targets)
+        and isinstance(node.value, ast.Call)
+        and isinstance(node.value.func, ast.Name)
+        and node.value.func.id == "FastAPI"
+        for node in tree.body
+    )
+    assert has_top_level_fastapi_assign is True
 
     fresh_db = tmp_path / "nested" / "fresh.db"
     fresh_app = create_app(
