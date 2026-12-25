@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" width="560" height="220">
+  <defs>
+    <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef5d8"/>
+      <stop offset="100%" stop-color="#f4e0a1"/>
+    </linearGradient>
+    <linearGradient id="hfar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6fa05a"/>
+      <stop offset="100%" stop-color="#4e7d3f"/>
+    </linearGradient>
+    <linearGradient id="hmid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d49e2a"/>
+      <stop offset="100%" stop-color="#b58017"/>
+    </linearGradient>
+    <linearGradient id="hsoil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d4026"/>
+      <stop offset="100%" stop-color="#432c19"/>
+    </linearGradient>
+  </defs>
+  <rect width="560" height="220" rx="16" fill="url(#hsky)"/>
+  <!-- Sunrise -->
+  <circle cx="430" cy="74" r="56" fill="#fbe7a3" opacity="0.55"/>
+  <circle cx="430" cy="74" r="36" fill="#f4cb5e" opacity="0.9"/>
+  <!-- Soft clouds -->
+  <g fill="#fffdf5" opacity="0.78">
+    <ellipse cx="130" cy="52" rx="42" ry="13"/>
+    <ellipse cx="155" cy="44" rx="26" ry="12"/>
+    <ellipse cx="305" cy="64" rx="34" ry="10"/>
+  </g>
+  <!-- Distant green hills -->
+  <path d="M0 128 Q130 82 280 122 T560 104 L560 220 L0 220 Z" fill="url(#hfar)"/>
+  <!-- Golden wheat ridge -->
+  <path d="M0 152 Q180 112 360 148 T560 132 L560 220 L0 220 Z" fill="url(#hmid)"/>
+  <!-- Foreground soil furrows -->
+  <path d="M0 176 Q170 156 350 178 T560 166 L560 220 L0 220 Z" fill="url(#hsoil)"/>
+  <g stroke="#775436" stroke-width="2.5" opacity="0.55" fill="none">
+    <path d="M0 190 Q170 172 350 192 T560 182"/>
+    <path d="M0 206 Q170 188 350 208 T560 198"/>
+  </g>
+  <!-- Farm barn silhouette on hill -->
+  <g transform="translate(88 94)">
+    <polygon points="0,24 22,6 44,24" fill="#6d3f22"/>
+    <rect x="6" y="24" width="32" height="22" fill="#8e522e"/>
+    <rect x="17" y="32" width="10" height="14" fill="#f7e2a3"/>
+  </g>
+  <!-- Wheat stalks foreground right -->
+  <g stroke="#5c3f09" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M472 192 Q466 146 456 112"/>
+    <path d="M498 196 Q498 142 500 100"/>
+    <path d="M524 192 Q530 148 538 118"/>
+  </g>
+  <g fill="#f5cc58" stroke="#855a0d" stroke-width="1">
+    <ellipse cx="452" cy="126" rx="5.5" ry="9" transform="rotate(-24 452 126)"/>
+    <ellipse cx="468" cy="124" rx="5.5" ry="9" transform="rotate(20 468 124)"/>
+    <ellipse cx="492" cy="116" rx="6" ry="10" transform="rotate(-22 492 116)"/>
+    <ellipse cx="508" cy="116" rx="6" ry="10" transform="rotate(22 508 116)"/>
+    <ellipse cx="530" cy="130" rx="5.5" ry="9" transform="rotate(-18 530 130)"/>
+    <ellipse cx="545" cy="132" rx="5.5" ry="9" transform="rotate(24 545 132)"/>
+  </g>
+</svg>

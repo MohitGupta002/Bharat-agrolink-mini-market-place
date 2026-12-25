@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 202" width="360" height="202">
+  <defs>
+    <linearGradient id="msky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6f7e2"/>
+      <stop offset="100%" stop-color="#e7ebc0"/>
+    </linearGradient>
+    <linearGradient id="mhill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfd99b"/>
+      <stop offset="100%" stop-color="#b8c67c"/>
+    </linearGradient>
+    <radialGradient id="blossom" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#fae05a"/>
+      <stop offset="100%" stop-color="#d4a00d"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="202" fill="url(#msky)"/>
+  <circle cx="84" cy="52" r="24" fill="#f7eb99" opacity="0.6"/>
+  <path d="M0 154 Q110 132 220 152 T360 140 L360 202 L0 202 Z" fill="#dce4b0" opacity="0.85"/>
+  <path d="M0 166 Q140 148 260 166 T360 156 L360 202 L0 202 Z" fill="url(#mhill)"/>
+  <ellipse cx="180" cy="176" rx="68" ry="8" fill="#3a4d19" opacity="0.16"/>
+  <!-- Stems -->
+  <g stroke="#3f5d1c" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M180 176 L180 62"/>
+    <path d="M180 134 Q146 116 124 90"/>
+    <path d="M180 128 Q214 108 236 82"/>
+    <path d="M180 100 Q158 80 146 56"/>
+    <path d="M180 96 Q204 78 214 54"/>
+  </g>
+  <!-- Leaves -->
+  <path d="M178 156 Q146 144 134 156 Q152 168 178 162 Z" fill="#5e8229"/>
+  <path d="M182 152 Q212 138 228 152 Q208 164 182 158 Z" fill="#4f7221"/>
+  <!-- Four-petal mustard blossoms -->
+  <g stroke="#9e770a" stroke-width="0.9">
+    <!-- Top cluster -->
+    <g transform="translate(180 42)">
+      <circle cx="-7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="-7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="0" r="3" fill="#8f6407"/>
+    </g>
+    <!-- Upper left -->
+    <g transform="translate(145 56) scale(0.88)">
+      <circle cx="-7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="-7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="0" r="3" fill="#8f6407"/>
+    </g>
+    <!-- Upper right -->
+    <g transform="translate(215 54) scale(0.88)">
+      <circle cx="-7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="-7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="0" r="3" fill="#8f6407"/>
+    </g>
+    <!-- Mid left -->
+    <g transform="translate(122 88) scale(0.92)">
+      <circle cx="-7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="-7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="0" r="3" fill="#8f6407"/>
+    </g>
+    <!-- Mid right -->
+    <g transform="translate(238 80) scale(0.92)">
+      <circle cx="-7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="-7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="0" r="3" fill="#8f6407"/>
+    </g>
+    <!-- Inner center bloom -->
+    <g transform="translate(178 78) scale(0.82)">
+      <circle cx="-7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="7" cy="0" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="-7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="7" r="6.5" fill="url(#blossom)"/>
+      <circle cx="0" cy="0" r="3" fill="#8f6407"/>
+    </g>
+  </g>
+</svg>

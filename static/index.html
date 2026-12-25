@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bharat Agrolink — Mini Agriculture Marketplace</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="/static/images/favicon.svg" alt="" width="34" height="34" />
+          </span>
+          <span>
+            <span class="eyebrow">Bharat Agrolink</span>
+            <span class="brand-title">Mini Agriculture Marketplace</span>
+          </span>
+        </a>
+        <div class="header-actions">
+          <span id="header-cart-badge" class="header-pill" aria-live="polite">Cart: 0</span>
+          <a href="/admin" class="header-link">Admin</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="container hero-wrap" aria-label="Marketplace overview">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="hero-kicker">Farm-Fresh Agri Inputs</p>
+          <h1>Trusted seeds and fertilizers, priced directly from verified sellers.</h1>
+          <p class="hero-text">
+            Browse available stock, compare seller-grouped totals with 18% GST, and place orders safely in one step.
+          </p>
+        </div>
+        <div class="hero-art">
+          <img src="/static/images/hero-field.svg" alt="Sunrise over green hills, golden wheat ridge, and soil furrows" />
+        </div>
+      </div>
+    </section>
+
+    <main class="container layout">
+      <section class="catalog-section" aria-label="Products">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>Products</h2>
+            <p id="catalog-count" class="section-subtitle"></p>
+          </div>
+          <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter by category"></div>
+        </div>
+
+        <p id="catalog-status" class="status-text" role="status" hidden></p>
+        <div id="product-grid" class="product-grid"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel" aria-label="Cart">
+          <div class="panel-header">
+            <h2>Cart</h2>
+            <span id="cart-count" class="badge">0 items</span>
+          </div>
+          <div id="cart-container"></div>
+        </section>
+
+        <section class="panel summary-panel" aria-label="Order Summary">
+          <div class="panel-header">
+            <h2>Order Summary</h2>
+          </div>
+          <p id="order-success" class="success-banner" role="status" hidden></p>
+          <p id="summary-error" class="error-banner" role="alert" hidden></p>
+          <div id="summary-container"></div>
+          <button id="place-order-btn" type="button" class="btn-gold place-order-btn" disabled>
+            Place Order
+          </button>
+          <p class="gst-note">Server-verified prices &amp; stock · Demo uses flat 18% GST</p>
+        </section>
+      </aside>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

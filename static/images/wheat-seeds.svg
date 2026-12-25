@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 202" width="360" height="202">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf6e1"/>
+      <stop offset="100%" stop-color="#f3e2b3"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebd089"/>
+      <stop offset="100%" stop-color="#dbb660"/>
+    </linearGradient>
+    <linearGradient id="grain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b938"/>
+      <stop offset="100%" stop-color="#b97b12"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="202" fill="url(#sky)"/>
+  <circle cx="286" cy="48" r="28" fill="#fbe7a2" opacity="0.7"/>
+  <circle cx="286" cy="48" r="18" fill="#f7d572" opacity="0.65"/>
+  <path d="M0 156 Q95 130 190 150 T360 140 L360 202 L0 202 Z" fill="#efe0b0" opacity="0.8"/>
+  <path d="M0 166 Q120 146 240 164 T360 156 L360 202 L0 202 Z" fill="url(#hill1)"/>
+  <ellipse cx="180" cy="176" rx="74" ry="9" fill="#9c6f16" opacity="0.16"/>
+  <!-- Whiskers -->
+  <g stroke="#a87418" stroke-width="1.4" stroke-linecap="round" opacity="0.75">
+    <line x1="118" y1="40" x2="102" y2="16"/>
+    <line x1="130" y1="36" x2="128" y2="14"/>
+    <line x1="176" y1="30" x2="168" y2="8"/>
+    <line x1="184" y1="30" x2="192" y2="8"/>
+    <line x1="230" y1="36" x2="232" y2="14"/>
+    <line x1="242" y1="40" x2="258" y2="16"/>
+  </g>
+  <!-- Stems -->
+  <g stroke="#8e5e10" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M148 176 Q140 112 124 42"/>
+    <path d="M180 178 Q180 106 180 30"/>
+    <path d="M212 176 Q220 112 236 42"/>
+  </g>
+  <!-- Leaves -->
+  <path d="M145 152 Q112 132 96 140 Q114 156 146 160 Z" fill="#89a84c" opacity="0.85"/>
+  <path d="M215 152 Q248 132 264 140 Q246 156 214 160 Z" fill="#7c9c41" opacity="0.85"/>
+  <!-- Left stalk grains -->
+  <g fill="url(#grain)" stroke="#8c5b0e" stroke-width="1.2">
+    <ellipse cx="116" cy="58" rx="7.5" ry="13" transform="rotate(-32 116 58)"/>
+    <ellipse cx="136" cy="56" rx="7.5" ry="13" transform="rotate(16 136 56)"/>
+    <ellipse cx="122" cy="82" rx="8" ry="13.5" transform="rotate(-32 122 82)"/>
+    <ellipse cx="143" cy="80" rx="8" ry="13.5" transform="rotate(16 143 80)"/>
+    <ellipse cx="129" cy="108" rx="8" ry="13.5" transform="rotate(-30 129 108)"/>
+    <ellipse cx="149" cy="105" rx="8" ry="13.5" transform="rotate(18 149 105)"/>
+  </g>
+  <!-- Center stalk grains -->
+  <g fill="url(#grain)" stroke="#8c5b0e" stroke-width="1.2">
+    <ellipse cx="180" cy="39" rx="7" ry="12"/>
+    <ellipse cx="169" cy="56" rx="8" ry="13.5" transform="rotate(-26 169 56)"/>
+    <ellipse cx="191" cy="56" rx="8" ry="13.5" transform="rotate(26 191 56)"/>
+    <ellipse cx="169" cy="81" rx="8.5" ry="14" transform="rotate(-26 169 81)"/>
+    <ellipse cx="191" cy="81" rx="8.5" ry="14" transform="rotate(26 191 81)"/>
+    <ellipse cx="169" cy="107" rx="8.5" ry="14" transform="rotate(-26 169 107)"/>
+    <ellipse cx="191" cy="107" rx="8.5" ry="14" transform="rotate(26 191 107)"/>
+    <ellipse cx="170" cy="132" rx="8" ry="13" transform="rotate(-24 170 132)"/>
+    <ellipse cx="190" cy="132" rx="8" ry="13" transform="rotate(24 190 132)"/>
+  </g>
+  <!-- Right stalk grains -->
+  <g fill="url(#grain)" stroke="#8c5b0e" stroke-width="1.2">
+    <ellipse cx="224" cy="56" rx="7.5" ry="13" transform="rotate(-16 224 56)"/>
+    <ellipse cx="244" cy="58" rx="7.5" ry="13" transform="rotate(32 244 58)"/>
+    <ellipse cx="217" cy="80" rx="8" ry="13.5" transform="rotate(-16 217 80)"/>
+    <ellipse cx="238" cy="82" rx="8" ry="13.5" transform="rotate(32 238 82)"/>
+    <ellipse cx="211" cy="105" rx="8" ry="13.5" transform="rotate(-18 211 105)"/>
+    <ellipse cx="231" cy="108" rx="8" ry="13.5" transform="rotate(30 231 108)"/>
+  </g>
+</svg>
